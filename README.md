@@ -2,6 +2,8 @@
 
 个人技术博客，使用 VitePress 记录 Java 后端和 Agent 开发笔记。
 
+[访问个人博客](https://my-blog-2qs.pages.dev/)
+
 ## 本地预览
 
 在 Windows PowerShell 中进入博客仓库。首次安装或依赖更新后运行 `npm.cmd ci`。

@@ -21,5 +21,6 @@ const series = {
   parent-path="/notes/"
   :counts="[{ value: 1, label: '个专栏' }, { value: chapters.length, label: '篇笔记' }]"
   list-title="专栏目录"
+  featured
   :entries="[series]"
 />

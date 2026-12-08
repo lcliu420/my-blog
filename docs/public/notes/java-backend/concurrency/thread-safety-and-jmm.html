@@ -1,7 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第二章：并发安全与 JMM</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style><link rel="stylesheet" href="./chapter-nav.css">
+<script src="./chapter-outline.js" defer></script>
 </head><body>
 <div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
-<main><div class="note">对话内容离线重建版 · 正文按原对话整理；图表、交互控件以独立网页形式重建，原对话引用与跳转按钮不保留原平台功能。</div><div class="user">接下来请将第二章的学习内容“并发安全与JMM”给我</div>
+
+<div class="chapter-reading">
+<aside class="chapter-outline" aria-label="本篇目录" hidden>
+  <details>
+    <summary>本篇目录</summary>
+    <ol></ol>
+  </details>
+</aside>
+<main data-outline-headings="h1" data-outline-skip-title>
 
 <h1>第二章：并发安全与 JMM</h1>
 <p>第一章我们学习了如何创建线程、控制线程运行，以及线程之间如何通信，并在最后通过多线程卖票案例引出了线程安全问题。</p>
@@ -1024,6 +1033,7 @@ synchronized：200000
 <p><strong>本章学习建议：</strong> 第一遍学习时，把 2.3 并发三大特性、2.4 JMM、2.6 volatile、2.7 happens-before 作为重点。内存屏障暂时理解基本作用即可，不必急着研究汇编和硬件实现。</p>
 <p>尤其建议你亲自在 IDEA 中运行 <code>count++</code> 和 volatile 停止线程的两个实验。真正理解这两个实验之后，再去学习锁机制，你会更容易明白为什么 Java 需要设计 synchronized 这样的关键字。</p>
 </main>
+</div>
 <div class="chapter-pagination" role="navigation" aria-label="章节导航">
 <a class="chapter-previous" href="./thread-basics.html">← 上一篇：第一章：多线程基础</a>
 <a class="chapter-next" href="./locking.html">下一篇 →：第三章：Java 锁机制</a>

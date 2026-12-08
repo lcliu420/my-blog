@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
+import { computed } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   title: string
   description: string
   parentTitle: string
   parentPath: string
   counts: { value: number; label: string }[]
   listTitle: string
+  featured?: boolean
   entries: { title: string; description: string; path: string; standalone?: boolean }[]
 }>()
+
+const featuredEntry = computed(() =>
+  props.featured && props.entries.length === 1 ? props.entries[0] : undefined,
+)
 </script>
 
 <template>
@@ -24,7 +30,21 @@ defineProps<{
         </li>
       </ul>
     </section>
-    <section class="directory-list" aria-labelledby="directory-list-title">
+    <a
+      v-if="featuredEntry"
+      class="directory-list featured-card"
+      :href="withBase(featuredEntry.path)"
+    >
+      <h2>{{ listTitle }}</h2>
+      <div class="featured-entry">
+        <span class="entry-copy">
+          <span class="entry-title">{{ featuredEntry.title }}</span>
+          <span class="entry-description">{{ featuredEntry.description }}</span>
+        </span>
+        <span class="entry-arrow" aria-hidden="true">→</span>
+      </div>
+    </a>
+    <section v-else class="directory-list" aria-labelledby="directory-list-title">
       <h2 id="directory-list-title">{{ listTitle }}</h2>
       <ul class="entries">
         <li v-for="entry in entries" :key="entry.path">
@@ -110,6 +130,43 @@ h1 {
   margin-top: 24px;
 }
 
+.featured-card {
+  display: block;
+  background: #eef5ff;
+  transition: background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+
+.featured-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.featured-card .entry-arrow {
+  transition: transform 180ms ease;
+}
+
+.featured-card:hover,
+.featured-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: #a9c6f0;
+  background: #e2eeff;
+  box-shadow: 0 10px 24px #2056bb18;
+}
+
+.featured-card:hover .entry-arrow,
+.featured-card:focus-visible .entry-arrow {
+  transform: translateX(5px);
+}
+
+.featured-card:active {
+  transform: translateY(1px);
+  background: #d7e7ff;
+  box-shadow: none;
+}
+
 h2 {
   font-size: 24px;
   font-weight: 750;
@@ -119,17 +176,8 @@ h2 {
 .entries {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
+  gap: 16px;
   margin-top: 16px;
-}
-
-.entries li {
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.entries li:only-child {
-  grid-column: 1 / -1;
-  border-bottom: 0;
 }
 
 .entry-link {
@@ -137,13 +185,22 @@ h2 {
   justify-content: space-between;
   gap: 14px;
   height: 100%;
-  padding: 16px 12px;
-  border-radius: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--blog-border);
+  border-radius: 12px;
+  background: #f8fbff;
 }
 
 .entry-link:hover,
 .entry-link:focus-visible {
   background: var(--vp-c-brand-soft);
+  border-color: #a9c6f0;
+}
+
+.featured-card:focus-visible,
+.entry-link:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
 }
 
 .entry-copy {
@@ -175,6 +232,21 @@ h2 {
 
   .entries {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-card,
+  .featured-card .entry-arrow {
+    transition: none;
+  }
+
+  .featured-card:hover,
+  .featured-card:focus-visible,
+  .featured-card:active,
+  .featured-card:hover .entry-arrow,
+  .featured-card:focus-visible .entry-arrow {
+    transform: none;
   }
 }
 </style>
