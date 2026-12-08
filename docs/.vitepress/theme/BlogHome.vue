@@ -23,19 +23,6 @@ const { site } = useData()
       </div>
     </section>
 
-    <section class="recent-notes" aria-labelledby="recent-title">
-      <div class="section-header">
-        <h2 id="recent-title">最近笔记</h2>
-        <a :href="withBase('/notes/')">全部笔记 <span aria-hidden="true">→</span></a>
-      </div>
-      <a class="note-link" :href="withBase('/hello.html')">
-        <div>
-          <h3>我的第一篇技术文章</h3>
-          <p>示例笔记 · 记录学习与工程实践</p>
-        </div>
-        <span class="note-arrow" aria-hidden="true">→</span>
-      </a>
-    </section>
   </div>
 </template>
 
@@ -136,8 +123,7 @@ h1 {
   background: #fff;
 }
 
-.secondary:hover,
-.note-link:hover {
+.secondary:hover {
   border-color: #98b9e8;
   background: #f6faff;
 }
@@ -162,54 +148,6 @@ h1 {
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-}
-
-.recent-notes {
-  margin-top: 42px;
-}
-
-.section-header,
-.note-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.section-header {
-  margin-bottom: 16px;
-}
-
-.section-header h2 {
-  font-size: 24px;
-  font-weight: 750;
-}
-
-.section-header a,
-.note-arrow {
-  color: var(--vp-c-brand-1);
-  font-size: 14px;
-}
-
-.section-header a:hover {
-  text-decoration: underline;
-}
-
-.note-link {
-  padding: 18px 24px;
-  border: 1px solid var(--blog-border);
-  border-radius: 14px;
-}
-
-.note-link h3 {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.note-link p {
-  margin-top: 3px;
-  color: var(--vp-c-text-2);
-  font-size: 14px;
 }
 
 @media (max-width: 760px) {
@@ -249,10 +187,6 @@ h1 {
 
   .avatar-ring {
     width: min(52%, 164px);
-  }
-
-  .recent-notes {
-    margin-top: 30px;
   }
 }
 </style>

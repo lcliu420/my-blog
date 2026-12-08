@@ -2,10 +2,10 @@
 aside: false
 ---
 
+<script setup lang="ts">
+import NotesModules from '../.vitepress/theme/NotesModules.vue'
+</script>
+
 # 学习笔记
 
-记录技术学习与工程实践中的问题、思路和实现。
-
-## 笔记索引
-
-- [我的第一篇技术文章](../hello.md) · 示例
+<NotesModules />

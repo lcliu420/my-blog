@@ -10,7 +10,7 @@ export default defineConfig({
     logo: '/avatar.jpg',
     nav: [
       { text: '首页', link: '/' },
-      { text: '学习笔记', link: '/notes/', activeMatch: '^/(notes/|hello(?:\\.html)?$)' },
+      { text: '学习笔记', link: '/notes/', activeMatch: '^/notes(?:/|$)' },
       { text: '开源项目', link: '/projects/' },
       { text: '关于作者', link: '/about/' },
     ],
