@@ -1,0 +1,37 @@
+[
+  {
+    "file": "study-roadmap.html",
+    "title": "Java 并发编程学习路线",
+    "description": "按章节查看学习目标和安排，用检查清单追踪进度。"
+  },
+  {
+    "file": "thread-basics.html",
+    "title": "第一章：多线程基础",
+    "description": "从进程与线程的区别入手，学习线程的创建、状态、中断和通信。"
+  },
+  {
+    "file": "thread-safety-and-jmm.html",
+    "title": "第二章：并发安全与 JMM",
+    "description": "理解线程安全问题、Java 内存模型、volatile 和 happens-before。"
+  },
+  {
+    "file": "locking.html",
+    "title": "第三章：Java 锁机制",
+    "description": "比较 synchronized 与 ReentrantLock，理解可重入、公平性和死锁。"
+  },
+  {
+    "file": "cas-and-aqs.html",
+    "title": "第四章：CAS 与 AQS",
+    "description": "从 CAS 和原子类入手，理解 AQS 的状态、等待队列和锁实现。"
+  },
+  {
+    "file": "juc-tools.html",
+    "title": "第五章：JUC 并发工具",
+    "description": "学习并发容器、线程协调工具和 ThreadLocal 的用法及实现。"
+  },
+  {
+    "file": "thread-pools.html",
+    "title": "第六章：线程池",
+    "description": "理解线程池参数、任务处理流程、阻塞队列和拒绝策略。"
+  }
+]
