@@ -35,7 +35,7 @@ npm.cmd run docs:build
 ### 3. 暂存并核对
 
 ```powershell
-git add -A -- docs README.md
+git add -A
 git diff --cached --name-status
 git diff --cached
 ```
