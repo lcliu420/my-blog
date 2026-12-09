@@ -1,14 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第三章：Java 锁机制</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style><link rel="stylesheet" href="./chapter-nav.css">
 <script src="./chapter-outline.js" defer></script>
 </head><body>
-<div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
+<div class="chapter-directory" role="navigation" aria-label="阅读导航">
+  <div class="chapter-toolbar">
+    <a class="chapter-back" href="./"><span aria-hidden="true">←</span> 返回专栏目录</a>
+    <button class="chapter-outline-toggle" type="button" aria-controls="chapter-outline" aria-expanded="false" hidden>展开目录</button>
+  </div>
+</div>
 
 <div class="chapter-reading">
-<aside class="chapter-outline" aria-label="本篇目录" hidden>
-  <details>
-    <summary>本篇目录</summary>
-    <ol></ol>
-  </details>
+<aside id="chapter-outline" class="chapter-outline" aria-label="本篇目录" hidden>
+  <p class="chapter-outline-title">本篇目录</p>
+  <ol></ol>
 </aside>
 <main data-outline-headings="h1" data-outline-skip-title>
 
@@ -22,10 +25,28 @@
 <li>第三章：如何通过锁解决这些问题？</li>
 </ul>
 <p>小林 coding 在并发篇开头，特别强调了 synchronized、ReentrantLock、锁升级以及 AQS 这条知识主线。这也是 Java 后端面试中非常重要的一部分。</p>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 503" role="img"><rect x="4" y="223.5" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="243.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第三章</text><text x="51" y="258.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">Java 锁机制</text><path d="M98 251.5 H112 M112 23 V473" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.1 什么是锁，为什么需要锁</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.2 synchronized 的基本使用</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.3 synchronized 底层原理</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.4 对象头与锁升级机制</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.5 Lock 接口与 ReentrantLock</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.6 两种锁的区别</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.7 乐观锁与悲观锁</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.8 公平锁与非公平锁</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 383 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="364" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="379" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.9 可重入锁与不可重入锁</text><text x="132" y="395" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 428 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="409" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="424" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.10 共享锁与独占锁</text><text x="132" y="440" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 473 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="454" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="469" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">3.11 死锁及其解决方法</text><text x="132" y="485" font-size="10" fill="#252525" text-anchor="start"></text></svg></figure>
+<figure class="chapter-knowledge">
+  <figcaption>本章知识结构</figcaption>
+  <div class="chapter-knowledge-layout">
+    <div class="chapter-knowledge-root"><span>第三章</span>Java 锁机制</div>
+    <ol class="chapter-knowledge-branches">
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-3-1-什么是锁-为什么需要锁"><strong>3.1 什么是锁，为什么需要锁</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-3-2-synchronized-的基本使用-重点"><strong>3.2 synchronized 的基本使用</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-3-3-synchronized-的底层原理-monitor"><strong>3.3 synchronized 底层原理</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-3-4-对象头与锁升级机制-重点-难点"><strong>3.4 对象头与锁升级机制</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-3-5-lock-接口与-reentrantlock-重点"><strong>3.5 Lock 接口与 ReentrantLock</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-6-synchronized-与-reentrantlock-的区别-面试重点"><strong>3.6 两种锁的区别</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-7-乐观锁与悲观锁"><strong>3.7 乐观锁与悲观锁</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-8-公平锁与非公平锁"><strong>3.8 公平锁与非公平锁</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-9-可重入锁与不可重入锁-重点"><strong>3.9 可重入锁与不可重入锁</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-10-共享锁与独占锁"><strong>3.10 共享锁与独占锁</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-3-11-死锁及其解决方法-重点"><strong>3.11 死锁及其解决方法</strong></a></li>
+    </ol>
+  </div>
+</figure>
 
 <p>本章仍然以小林 coding 的资料为主要参考，按照之前确定的 11 个小节讲解。其中锁升级涉及不同 JDK 版本的实现差异，我会额外说明，避免把早期 HotSpot 的实现当作所有 Java 版本都适用的规则。</p>
-<h1>3.1 什么是锁，为什么需要锁？</h1>
+<h1 id="chapter-section-3-1-什么是锁-为什么需要锁">3.1 什么是锁，为什么需要锁？</h1>
 <h2>3.1.1 回顾线程安全问题</h2>
 <p>还记得第二章中的 <code>count++</code> 吗？</p>
 <pre><code class="language-java">private static int count = 0;
@@ -79,7 +100,7 @@
 </table>
 <p>这里的原子性是针对正确使用同一把锁保护的操作而言，并不意味着代码执行期间不会发生线程切换，也不意味着发生异常时会自动回滚数据。</p>
 <hr />
-<h1>3.2 synchronized 的基本使用（重点）</h1>
+<h1 id="chapter-section-3-2-synchronized-的基本使用-重点">3.2 synchronized 的基本使用（重点）</h1>
 <p>synchronized 是 Java 内置的同步关键字，也称为内置锁或监视器锁。</p>
 <p>小林 coding 的资料介绍了 synchronized 修饰方法和代码块的使用方式，以及静态同步方法和普通同步方法之间的区别。</p>
 <h2>3.2.1 synchronized 的三种使用方式</h2>
@@ -294,7 +315,7 @@ public synchronized void increment() {
 <p><strong>错误三：只保护写操作，不考虑读操作。</strong></p>
 <p>如果一个线程在同步代码块中修改变量，另一个线程却没有通过任何正确的同步机制读取它，那么不能仅凭写操作加了锁，就认为读取一定是安全的。</p>
 <hr />
-<h1>3.3 synchronized 的底层原理（Monitor）</h1>
+<h1 id="chapter-section-3-3-synchronized-的底层原理-monitor">3.3 synchronized 的底层原理（Monitor）</h1>
 <p>这一节开始深入 JVM 底层。</p>
 <p>你需要先区分两个层面：Java 语言层面使用 synchronized，而 JVM 负责实现对应的监视器同步语义。</p>
 <h2>3.3.1 什么是 Monitor？</h2>
@@ -429,7 +450,7 @@ athrow
 <p>假设线程 B 在线程 A 释放锁之后获得同一把锁，并且没有其他线程修改 count，那么 B 就能够读取到 100。</p>
 <p>因此，synchronized 不只是解决原子性问题，同时也提供内存可见性和必要的有序性保证。</p>
 <hr />
-<h1>3.4 对象头与锁升级机制（重点、难点）</h1>
+<h1 id="chapter-section-3-4-对象头与锁升级机制-重点-难点">3.4 对象头与锁升级机制（重点、难点）</h1>
 <p>这一节是 synchronized 底层原理中比较经典的面试内容。</p>
 <p>你可能会有一个疑问：Java 中几乎任何对象都可以作为锁，那么 JVM 是如何知道一个对象有没有被加锁的呢？</p>
 <p>这就需要认识 Java 对象头。</p>
@@ -609,7 +630,7 @@ athrow
 <p>如果面试官问 synchronized 锁升级过程，你可以先介绍经典 JDK 8 实现，然后补充不同版本的变化。</p>
 <p><strong>学习建议：第一遍重点理解各种锁优化为什么存在，不需要现在就背诵 Mark Word 的完整二进制布局。</strong></p>
 <hr />
-<h1>3.5 Lock 接口与 ReentrantLock（重点）</h1>
+<h1 id="chapter-section-3-5-lock-接口与-reentrantlock-重点">3.5 Lock 接口与 ReentrantLock（重点）</h1>
 <p>前面学习的 synchronized 属于 Java 内置同步机制。</p>
 <p>除了 synchronized，Java 还在 <code>java.util.concurrent.locks</code> 包中提供了更加灵活的锁接口和实现类。</p>
 <h2>3.5.1 什么是 Lock？</h2>
@@ -824,7 +845,7 @@ Condition condition = lock.newCondition();
 <p>第一次获取锁成功时，持有次数从 0 变为 1；同一个线程再次获取锁时，持有次数增加；释放锁时，持有次数减少，直到为 0，锁才真正释放。</p>
 <p>下一章 CAS 与 AQS，我们会重点研究这个过程如何实现。</p>
 <hr />
-<h1>3.6 synchronized 与 ReentrantLock 的区别（面试重点）</h1>
+<h1 id="chapter-section-3-6-synchronized-与-reentrantlock-的区别-面试重点">3.6 synchronized 与 ReentrantLock 的区别（面试重点）</h1>
 <p>这是 Java 并发面试中非常经典的一道题，小林 coding 的资料中也专门进行了比较。</p>
 <h2>3.6.1 两者的共同点</h2>
 <p>两者都是可重入的独占锁，都能够在正确使用的前提下保证临界区的原子性、可见性以及必要的有序性。</p>
@@ -902,7 +923,7 @@ Condition condition = lock.newCondition();
 <p>如果需要更复杂的锁等待和线程协调能力，再考虑 ReentrantLock。</p>
 <p>不能简单地说 ReentrantLock 一定比 synchronized 快。现代 JVM 已经对 synchronized 进行了大量优化，具体性能需要结合实际业务场景判断。</p>
 <hr />
-<h1>3.7 乐观锁与悲观锁</h1>
+<h1 id="chapter-section-3-7-乐观锁与悲观锁">3.7 乐观锁与悲观锁</h1>
 <p>前面学习的 synchronized 和 ReentrantLock 都属于典型的悲观锁。</p>
 <p>这里开始学习锁的分类。需要注意的是，锁的不同分类是从不同角度进行划分的，并不是互相排斥的关系。</p>
 <h2>3.7.1 悲观锁（Pessimistic Lock）</h2>
@@ -977,7 +998,7 @@ count.incrementAndGet();
 <p>没有哪种方式在所有场景下都是最好的。</p>
 <p>当竞争非常激烈时，频繁的 CAS 重试也可能造成 CPU 资源浪费。</p>
 <hr />
-<h1>3.8 公平锁与非公平锁</h1>
+<h1 id="chapter-section-3-8-公平锁与非公平锁">3.8 公平锁与非公平锁</h1>
 <p>这一分类主要关注的是：<strong>多个线程竞争同一把锁时，按照什么规则决定谁先获得锁？</strong></p>
 <h2>3.8.1 公平锁（Fair Lock）</h2>
 <p>公平锁倾向于按照线程等待锁的先后顺序来分配锁，减少长时间等待的线程被后来者反复超越的情况。</p>
@@ -1034,7 +1055,7 @@ ReentrantLock lock3 = new ReentrantLock(true);
 </table>
 <p>还有一个容易忽略的细节：即使创建的是公平 ReentrantLock，无参数的 <code>tryLock()</code> 也可以在锁可用时直接获取锁，不遵循公平等待策略。公平性也不等于操作系统一定按照固定顺序调度线程。</p>
 <hr />
-<h1>3.9 可重入锁与不可重入锁（重点）</h1>
+<h1 id="chapter-section-3-9-可重入锁与不可重入锁-重点">3.9 可重入锁与不可重入锁（重点）</h1>
 <h2>3.9.1 什么是可重入锁？</h2>
 <p>可重入锁（Reentrant Lock）是指同一个线程在已经持有某把锁的情况下，可以再次获取同一把锁，而不需要等待自己释放这把锁。</p>
 <p>synchronized 和 ReentrantLock 都支持可重入性。</p>
@@ -1109,7 +1130,7 @@ System.out.println(lock.getHoldCount()); // 0
 <p>例如，Java 的 StampedLock 不支持可重入性，使用时需要特别注意嵌套获取锁的情况。</p>
 <p>可重入性的主要意义，是让同步方法之间的嵌套调用更加方便，并避免某些由重复获取同一把锁造成的死锁，但它并不能避免所有死锁问题。</p>
 <hr />
-<h1>3.10 共享锁与独占锁</h1>
+<h1 id="chapter-section-3-10-共享锁与独占锁">3.10 共享锁与独占锁</h1>
 <p>这一分类主要关注的是：<strong>同一时刻能够有多少个线程获得锁？</strong></p>
 <h2>3.10.1 独占锁（Exclusive Lock）</h2>
 <p>独占锁也称为排他锁。</p>
@@ -1258,7 +1279,7 @@ class DataStore {
 </table>
 <p>现在如果别人问你 synchronized 属于什么类型的锁，你就可以回答：它是一种不保证公平的、可重入的、独占式悲观锁。</p>
 <hr />
-<h1>3.11 死锁及其解决方法（重点）</h1>
+<h1 id="chapter-section-3-11-死锁及其解决方法-重点">3.11 死锁及其解决方法（重点）</h1>
 <p>前面学习了如何使用锁来解决线程安全问题，但是如果锁使用不当，也可能引入新的问题。</p>
 <p>其中最典型的就是死锁。</p>
 <h2>3.11.1 什么是死锁？</h2>

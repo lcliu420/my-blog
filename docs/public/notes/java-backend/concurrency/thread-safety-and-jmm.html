@@ -1,14 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第二章：并发安全与 JMM</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style><link rel="stylesheet" href="./chapter-nav.css">
 <script src="./chapter-outline.js" defer></script>
 </head><body>
-<div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
+<div class="chapter-directory" role="navigation" aria-label="阅读导航">
+  <div class="chapter-toolbar">
+    <a class="chapter-back" href="./"><span aria-hidden="true">←</span> 返回专栏目录</a>
+    <button class="chapter-outline-toggle" type="button" aria-controls="chapter-outline" aria-expanded="false" hidden>展开目录</button>
+  </div>
+</div>
 
 <div class="chapter-reading">
-<aside class="chapter-outline" aria-label="本篇目录" hidden>
-  <details>
-    <summary>本篇目录</summary>
-    <ol></ol>
-  </details>
+<aside id="chapter-outline" class="chapter-outline" aria-label="本篇目录" hidden>
+  <p class="chapter-outline-title">本篇目录</p>
+  <ol></ol>
 </aside>
 <main data-outline-headings="h1" data-outline-skip-title>
 
@@ -17,10 +20,24 @@
 <p>第一章解决的是<strong>如何让多个线程工作</strong>，第二章解决的是<strong>如何让多个线程正确地工作</strong>。</p>
 <p>这一章是 Java 并发编程从基本使用走向底层原理的过渡章节。尤其是 JMM、volatile、happens-before，都是后面理解 synchronized、CAS、AQS 的重要基础。</p>
 <p>我参考了小林 coding 资料中关于并发安全三大特性、volatile、指令重排序以及 JMM 的相关内容，并按照我们之前确定的八个小节展开。</p>
-<p><strong>第二章知识地图</strong></p>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 368" role="img"><rect x="4" y="156.0" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="176.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第二章</text><text x="51" y="191.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">并发安全</text><text x="51" y="206.0" font-size="12" fill="white" text-anchor="middle" font-weight="bold">与 JMM</text><path d="M98 184.0 H112 M112 23 V338" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.1 什么是线程安全</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start">认识问题</text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.2 线程安全问题产生的原因</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start">分析问题</text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.3 原子性、可见性、有序性</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start">三大核心特性</text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.4 Java 内存模型（JMM）</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start">理解共享变量访问规则</text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.5 指令重排序</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start">理解执行顺序</text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.6 volatile 关键字</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start">解决可见性与部分有序性问题</text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.7 happens-before 原则</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start">理解跨线程的可见性保证</text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">2.8 内存屏障</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start">理解底层实现机制</text></svg></figure>
+<figure class="chapter-knowledge">
+  <figcaption>本章知识结构</figcaption>
+  <div class="chapter-knowledge-layout">
+    <div class="chapter-knowledge-root"><span>第二章</span>并发安全与 JMM</div>
+    <ol class="chapter-knowledge-branches">
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-2-1-什么是线程安全"><strong>2.1 什么是线程安全</strong><small>认识问题</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-2-2-线程安全问题产生的原因"><strong>2.2 线程安全问题产生的原因</strong><small>分析问题</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-2-3-并发编程的三大特性-重点"><strong>2.3 原子性、可见性、有序性</strong><small>三大核心特性</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-2-4-java-内存模型-jmm-重点"><strong>2.4 Java 内存模型（JMM）</strong><small>理解共享变量访问规则</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-2-5-指令重排序"><strong>2.5 指令重排序</strong><small>理解执行顺序</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-2-6-volatile-关键字-非常重要"><strong>2.6 volatile 关键字</strong><small>解决可见性与部分有序性问题</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-2-7-happens-before-原则-非常重要"><strong>2.7 happens-before 原则</strong><small>理解跨线程的可见性保证</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-2-8-内存屏障-memory-barrier"><strong>2.8 内存屏障</strong><small>理解底层实现机制</small></a></li>
+    </ol>
+  </div>
+</figure>
 
-<h1>2.1 什么是线程安全？</h1>
+<h1 id="chapter-section-2-1-什么是线程安全">2.1 什么是线程安全？</h1>
 <h2>2.1.1 线程安全的概念</h2>
 <p>线程安全（Thread Safety）是指在多线程环境下，无论线程如何被调度、以什么样的顺序执行，程序都能够按照预期的规则正确运行。</p>
 <p>举个例子，假设你的银行卡中有 100 元，两个人分别通过不同设备同时取出 100 元。</p>
@@ -65,7 +82,7 @@
 <p>比如，即使某个集合的查询方法和添加方法分别是线程安全的，先查询元素是否存在、再添加元素，这两个操作组合起来仍然可能发生竞争。</p>
 <p>这一点后面学习 ConcurrentHashMap 时还会遇到。</p>
 <hr />
-<h1>2.2 线程安全问题产生的原因</h1>
+<h1 id="chapter-section-2-2-线程安全问题产生的原因">2.2 线程安全问题产生的原因</h1>
 <h2>2.2.1 共享变量</h2>
 <p>在第一章中，我们已经学习过：同一个进程中的多个线程可以共享堆内存中的对象。</p>
 <p>假设现在有一个类：</p>
@@ -105,7 +122,7 @@
 <p>虽然 <code>list</code> 这个引用变量是局部变量，但是它指向的 List 对象可能被多个线程共享。</p>
 <p>所以，判断线程安全时不能只看变量是局部变量还是成员变量，关键是看<strong>实际被操作的数据是否共享，以及访问是否正确同步</strong>。</p>
 <hr />
-<h1>2.3 并发编程的三大特性（重点）</h1>
+<h1 id="chapter-section-2-3-并发编程的三大特性-重点">2.3 并发编程的三大特性（重点）</h1>
 <p>小林 coding 在「使用多线程要注意哪些问题」这道面试题中，重点介绍了原子性、可见性和有序性。</p>
 <p>这三个概念是整个 Java 并发安全的核心，后面学习的各种并发机制，都需要从这三个角度去分析。</p>
 <figure><div class="col3"><div class="tile "><strong>原子性</strong><div class="caption">Atomicity</div><p>操作会不会被其他线程干扰？</p></div><div class="tile "><strong>可见性</strong><div class="caption">Visibility</div><p>其他线程能不能看到修改？</p></div><div class="tile "><strong>有序性</strong><div class="caption">Ordering</div><p>执行顺序是否符合要求？</p></div></div></figure>
@@ -329,7 +346,7 @@ ready = true;
 </table>
 <p><strong>原子性关注操作的完整性，可见性关注数据的可观察性，有序性关注操作之间的顺序关系。</strong></p>
 <hr />
-<h1>2.4 Java 内存模型（JMM）（重点）</h1>
+<h1 id="chapter-section-2-4-java-内存模型-jmm-重点">2.4 Java 内存模型（JMM）（重点）</h1>
 <p>这一节比较重要，也是初学并发编程时容易感到抽象的部分。</p>
 <h2>2.4.1 为什么需要 JMM？</h2>
 <p>在正式学习 JMM 之前，我们需要简单了解一下计算机的内存结构。</p>
@@ -425,7 +442,7 @@ ready = true;
 <p>不要简单地认为主内存就是 JVM 的堆，工作内存就是 JVM 的虚拟机栈。</p>
 <p>它们属于不同层面的概念。</p>
 <hr />
-<h1>2.5 指令重排序</h1>
+<h1 id="chapter-section-2-5-指令重排序">2.5 指令重排序</h1>
 <p>小林 coding 的资料中专门介绍了指令重排序的原理，指出编译器和处理器会通过重排序提高执行效率，同时需要遵守程序语义和数据依赖方面的约束。</p>
 <h2>2.5.1 为什么要进行指令重排序？</h2>
 <p>主要是为了提高程序的执行效率。</p>
@@ -473,7 +490,7 @@ int c = a + b;   // C
 </tbody>
 </table>
 <hr />
-<h1>2.6 volatile 关键字（非常重要）</h1>
+<h1 id="chapter-section-2-6-volatile-关键字-非常重要">2.6 volatile 关键字（非常重要）</h1>
 <p>这是本章最需要重点掌握的一个关键字。</p>
 <p>小林 coding 将 volatile 的两个主要作用、为什么不能保证原子性，以及 volatile 和 synchronized 的区别列为重点面试内容。</p>
 <h2>2.6.1 什么是 volatile？</h2>
@@ -648,7 +665,7 @@ ready = true;
 <p>其中双重检查锁单例模式，小林 coding 的资料中也有对应的面试题。</p>
 <p>考虑到我们还没有系统学习 synchronized，我会将这个案例留到后面的锁机制与实战章节详细讲解。</p>
 <hr />
-<h1>2.7 happens-before 原则（非常重要）</h1>
+<h1 id="chapter-section-2-7-happens-before-原则-非常重要">2.7 happens-before 原则（非常重要）</h1>
 <p>这一部分比 volatile 更加抽象，但它其实是理解 JMM 最关键的一条主线。</p>
 <p>小林的资料提到了 happens-before 对并发有序性的作用。为了将这部分讲得更加系统，下面结合 Java 语言规范 JLS 第 17.4.5 节补充具体规则和示例。</p>
 <h2>2.7.1 为什么需要 happens-before？</h2>
@@ -830,7 +847,7 @@ ready = true;    // B
 </table>
 <p>这些是学习 Java 并发时常见的 happens-before 规则归纳。现阶段优先掌握程序顺序、锁、volatile、start、join 和传递性即可。</p>
 <hr />
-<h1>2.8 内存屏障（Memory Barrier）</h1>
+<h1 id="chapter-section-2-8-内存屏障-memory-barrier">2.8 内存屏障（Memory Barrier）</h1>
 <p>这一节开始接触比较底层的内容。</p>
 <p>如果你是第一次学习 Java 并发编程，不需要深入研究 CPU 汇编指令，只需要理解内存屏障存在的意义，以及它和 volatile 的关系。</p>
 <h2>2.8.1 什么是内存屏障？</h2>

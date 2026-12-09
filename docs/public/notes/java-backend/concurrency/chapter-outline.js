@@ -2,9 +2,9 @@
   const layout = document.querySelector('.chapter-reading');
   const article = layout?.querySelector('main');
   const sidebar = layout?.querySelector('.chapter-outline');
-  const disclosure = sidebar?.querySelector('details');
-  const list = disclosure?.querySelector('ol');
-  if (!article || !sidebar || !disclosure || !list) return;
+  const list = sidebar?.querySelector('ol');
+  const toggle = document.querySelector('.chapter-outline-toggle');
+  if (!article || !sidebar || !list || !toggle) return;
 
   const headings = [...article.querySelectorAll(':scope > ' + article.dataset.outlineHeadings)];
   if (article.hasAttribute('data-outline-skip-title')) headings.shift();
@@ -35,11 +35,41 @@
   if (links.size === 0) return;
 
   const desktop = window.matchMedia('(min-width: 960px)');
-  const updateDisclosure = () => { disclosure.open = desktop.matches; };
-  updateDisclosure();
-  desktop.addEventListener('change', updateDisclosure);
-  sidebar.hidden = false;
-  layout.classList.add('has-outline');
+  const preference = { desktop: true, mobile: false };
+
+  for (const mode of Object.keys(preference)) {
+    try {
+      const stored = localStorage.getItem('blog:chapter-outline:' + mode);
+      if (stored === 'open' || stored === 'closed') preference[mode] = stored === 'open';
+    } catch {
+      // This tab keeps its preference even when storage is unavailable.
+    }
+  }
+
+  const currentMode = () => desktop.matches ? 'desktop' : 'mobile';
+
+  function showOutline(open) {
+    sidebar.hidden = !open;
+    layout.classList.toggle('is-outline-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '收起目录' : '展开目录';
+  }
+
+  toggle.addEventListener('click', () => {
+    const mode = currentMode();
+    const open = !preference[mode];
+    preference[mode] = open;
+    showOutline(open);
+    try {
+      localStorage.setItem('blog:chapter-outline:' + mode, open ? 'open' : 'closed');
+    } catch {
+      // The toggle still works for this page.
+    }
+  });
+
+  showOutline(preference[currentMode()]);
+  desktop.addEventListener('change', () => showOutline(preference[currentMode()]));
+  toggle.hidden = false;
 
   function currentFragment() {
     try {

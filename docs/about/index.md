@@ -4,7 +4,10 @@ aside: false
 
 <script setup>
 import { withBase } from 'vitepress'
+import BlogBackLink from '../.vitepress/theme/BlogBackLink.vue'
 </script>
+
+<BlogBackLink to="/" destination="首页" />
 
 # 关于作者
 

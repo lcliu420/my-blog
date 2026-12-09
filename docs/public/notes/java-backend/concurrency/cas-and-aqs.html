@@ -2,23 +2,41 @@
 input[type=number],select{width:100%;font:inherit;padding:8px;border:1px solid #aaa;border-radius:7px;background:white;color:#222}.diagramrow{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:9px 0}.diagramrow .tile{flex:1;min-width:75px}.diagramlabel{text-align:center;color:#666;font-size:.85em}.diagramarrow{color:#777;font-size:1.25em}.rowline{display:flex;gap:8px;align-items:center;margin:7px 0}.rowline .tile{flex:1;text-align:left}.tile{overflow-wrap:anywhere} .code-label{font-size:.85em;color:#666} .quizscore{font-size:1.3em;font-weight:700} .caption{line-height:1.5} @media print{input,select{border:none}}</style><link rel="stylesheet" href="./chapter-nav.css">
 <script src="./chapter-outline.js" defer></script>
 </head><body>
-<div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
+<div class="chapter-directory" role="navigation" aria-label="阅读导航">
+  <div class="chapter-toolbar">
+    <a class="chapter-back" href="./"><span aria-hidden="true">←</span> 返回专栏目录</a>
+    <button class="chapter-outline-toggle" type="button" aria-controls="chapter-outline" aria-expanded="false" hidden>展开目录</button>
+  </div>
+</div>
 
 <div class="chapter-reading">
-<aside class="chapter-outline" aria-label="本篇目录" hidden>
-  <details>
-    <summary>本篇目录</summary>
-    <ol></ol>
-  </details>
+<aside id="chapter-outline" class="chapter-outline" aria-label="本篇目录" hidden>
+  <p class="chapter-outline-title">本篇目录</p>
+  <ol></ol>
 </aside>
 <main data-outline-headings="h1" data-outline-skip-title><h1>第四章：CAS 与 AQS</h1>
 <p>前三章，我们已经学习了线程的基本使用、并发安全与 JMM，以及 Java 中的锁机制。</p>
 <p>在第三章学习 ReentrantLock 的时候，我们提到了它底层的三个核心组成部分：<strong>state 同步状态、CAS 原子操作、等待队列。</strong> 这一章就是要把这些知识彻底串联起来。</p>
 <p>小林 coding 将 CAS 的原理、ABA 问题、AQS 的实现机制以及 ReentrantLock 的底层原理列为并发编程的高频面试内容。</p>
-<figure><h3 style="margin:0 0 12px">第四章 · CAS 与 AQS 知识地图</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 367" role="img" aria-label="第四章知识地图"><rect x="4" y="151" width="90" height="60" rx="6" fill="#3975c6"/><text x="49" y="173" font-size="12" fill="white" text-anchor="middle">第四章</text><text x="49" y="192" font-size="13" font-weight="bold" fill="white" text-anchor="middle">CAS 与 AQS</text><path d="M94 181 H107 M107 23 V338" stroke="#999" fill="none"/><path d="M107 23 H119" stroke="#999"/><rect x="119" y="3" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="18" font-size="11.5" font-weight="600">4.1 CAS 的基本概念与原理</text><text x="128" y="33" font-size="10" fill="#555">比较并交换</text><path d="M107 68 H119" stroke="#999"/><rect x="119" y="48" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="63" font-size="11.5" font-weight="600">4.2 CAS 的优缺点与 ABA 问题</text><text x="128" y="78" font-size="10" fill="#555">版本号解决 ABA</text><path d="M107 113 H119" stroke="#999"/><rect x="119" y="93" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="108" font-size="11.5" font-weight="600">4.3 AtomicInteger 等原子类</text><text x="128" y="123" font-size="10" fill="#555">原子操作的实际使用</text><path d="M107 158 H119" stroke="#999"/><rect x="119" y="138" width="217" height="40" rx="5" fill="#3975c6" fill-opacity=".1" stroke="#3975c6" stroke-opacity=".65"/><text x="128" y="153" font-size="11.5" font-weight="600">4.4 自旋与自旋开销</text><text x="128" y="168" font-size="10" fill="#555">理解竞争与重试</text><path d="M107 203 H119" stroke="#999"/><rect x="119" y="183" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="198" font-size="11.5" font-weight="600">4.5 AQS 的基本概念</text><text x="128" y="213" font-size="10" fill="#555">抽象队列同步器</text><path d="M107 248 H119" stroke="#999"/><rect x="119" y="228" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="243" font-size="11.5" font-weight="600">4.6 AQS 的 state 与等待队列</text><text x="128" y="258" font-size="10" fill="#555">同步状态、排队、阻塞、唤醒</text><path d="M107 293 H119" stroke="#999"/><rect x="119" y="273" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="288" font-size="11.5" font-weight="600">4.7 AQS 的独占模式与共享模式</text><text x="128" y="303" font-size="10" fill="#555">不同的资源获取规则</text><path d="M107 338 H119" stroke="#999"/><rect x="119" y="318" width="217" height="40" rx="5" fill="#159581" fill-opacity=".1" stroke="#159581" stroke-opacity=".65"/><text x="128" y="333" font-size="11.5" font-weight="600">4.8 ReentrantLock 的底层实现</text><text x="128" y="348" font-size="10" fill="#555">将所有知识串联起来</text></svg></figure>
+<figure class="chapter-knowledge">
+  <figcaption>本章知识结构</figcaption>
+  <div class="chapter-knowledge-layout">
+    <div class="chapter-knowledge-root"><span>第四章</span>CAS 与 AQS</div>
+    <ol class="chapter-knowledge-branches">
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-4-1-cas-的基本概念与原理-重点"><strong>4.1 CAS 的基本概念与原理</strong><small>比较并交换</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-4-2-cas-的优缺点与-aba-问题-重点"><strong>4.2 CAS 的优缺点与 ABA 问题</strong><small>版本号解决 ABA</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-4-3-atomicinteger-等原子类-重点"><strong>4.3 AtomicInteger 等原子类</strong><small>原子操作的实际使用</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-4-4-自旋与自旋开销"><strong>4.4 自旋与自旋开销</strong><small>理解竞争与重试</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-4-5-aqs-的基本概念-非常重要"><strong>4.5 AQS 的基本概念</strong><small>抽象队列同步器</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-4-6-aqs-的-state-与等待队列-核心原理"><strong>4.6 AQS 的 state 与等待队列</strong><small>同步状态、排队、阻塞、唤醒</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-4-7-aqs-的独占模式与共享模式"><strong>4.7 AQS 的独占模式与共享模式</strong><small>不同的资源获取规则</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-4-8-reentrantlock-的底层实现-本章核心"><strong>4.8 ReentrantLock 的底层实现</strong><small>将所有知识串联起来</small></a></li>
+    </ol>
+  </div>
+</figure>
 <p>我们依旧按照之前确定的八个小节学习。小林的资料作为主要参考，代码实验、交互图解以及部分 API 和源码细节则作为教学补充。AQS 源码相对复杂，第一遍学习不要求你记住所有源码，而是要理解它为什么这样设计。</p>
 <hr />
-<h1>4.1 CAS 的基本概念与原理（重点）</h1>
+<h1 id="chapter-section-4-1-cas-的基本概念与原理-重点">4.1 CAS 的基本概念与原理（重点）</h1>
 <h2>4.1.1 为什么需要 CAS？</h2>
 <p>回顾第二章中学习的自增问题：</p>
 <pre><code class="language-java">private static int count = 0;
@@ -117,7 +135,7 @@ class Counter {
 <figure><h3 style="margin:0 0 12px">CAS 的底层实现层次</h3><div><div class="tile blue"><b>Java 应用层</b><div class="caption">AtomicInteger.compareAndSet()</div></div><div class="arrow">↓</div><div class="tile blue"><b>JDK 内部实现</b><div class="caption">Unsafe、VarHandle 等底层操作机制</div></div><div class="arrow">↓</div><div class="tile green"><b>JVM</b><div class="caption">将原子操作映射到适当的底层实现</div></div><div class="arrow">↓</div><div class="tile green"><b>CPU</b><div class="caption">硬件支持的原子读改写指令</div></div></div><figcaption>具体实现取决于 JDK、JVM 和 CPU 架构。例如 x86 可使用带 LOCK 前缀的 CMPXCHG 指令实现原子比较交换。</figcaption></figure>
 <p>现阶段不需要研究汇编语言，只需要知道 CAS 的原子性并不是通过普通的 if 判断实现的，而是由底层原子操作机制提供保证。</p>
 <hr />
-<h1>4.2 CAS 的优缺点与 ABA 问题（重点）</h1>
+<h1 id="chapter-section-4-2-cas-的优缺点与-aba-问题-重点">4.2 CAS 的优缺点与 ABA 问题（重点）</h1>
 <p>CAS 虽然能够在不预先获得互斥锁的情况下保证原子更新，但它并不是万能的。小林 coding 在资料中专门讲解了 CAS 的自旋开销、单个共享变量的原子性限制，以及 ABA 问题。</p>
 <h2>4.2.1 CAS 的优缺点</h2>
 <table>
@@ -226,7 +244,7 @@ public class Main {
 <p>只有预期引用和预期版本号都匹配时，才会成功更新。这里还要注意两个细节：AtomicStampedReference 比较的是对象引用身份，而不是 equals() 的结果；版本号需要调用者正确维护，并不是每次修改都会自动递增。只要版本号没有被错误复用或发生回绕，就可以识别这样的中间状态变化。</p>
 <p>此外，Java 还提供了 AtomicMarkableReference，它使用一个 boolean 标记关联对象引用，适用于逻辑删除等场景，但单个布尔标记不能记录任意次数的历史变化。</p>
 <hr />
-<h1>4.3 AtomicInteger 等原子类（重点）</h1>
+<h1 id="chapter-section-4-3-atomicinteger-等原子类-重点">4.3 AtomicInteger 等原子类（重点）</h1>
 <p>Java 在 <code>java.util.concurrent.atomic</code> 包中提供了一系列原子类，使开发者能够方便地执行原子操作，而不需要自己编写底层并发控制代码。</p>
 <h2>4.3.1 常见原子类</h2>
 <table>
@@ -436,7 +454,7 @@ System.out.println(adder.sum()); // 2
 </code></pre>
 <p>LongAdder 比较适合高竞争下的访问次数、请求数量等统计场景。但是，它的 sum() 在并发更新期间并不保证提供原子快照，因此不适合直接用于要求精确条件判断和扣减的库存控制。</p>
 <hr />
-<h1>4.4 自旋与自旋开销</h1>
+<h1 id="chapter-section-4-4-自旋与自旋开销">4.4 自旋与自旋开销</h1>
 <h2>4.4.1 什么是自旋？</h2>
 <p>自旋（Spin）是指线程在无法立即满足某个条件时，不马上进入阻塞状态，而是通过循环不断检查条件或尝试操作。</p>
 <pre><code class="language-java">while (!count.compareAndSet(oldValue, newValue)) {
@@ -487,7 +505,7 @@ System.out.println(adder.sum()); // 2
 <p>这是小林 coding 中的一道面试题。假设有 100 个线程竞争一个变量，同时只有一个线程可以成功完成某次 CAS。如果其他线程都一直自旋重试，就会产生大量无效的 CPU 开销。因此，一个合理的并发框架不能只知道如何抢占资源，还需要管理那些暂时无法获得资源的线程。这就引出了 AQS。</p>
 <figure><h3 style="margin:0 0 12px">从 CAS 到 AQS</h3><div><div class="tile blue"><b>CAS</b><div class="caption">提供原子的资源竞争能力</div></div><div class="arrow">↓</div><div class="tile gold"><b>竞争失败怎么办？</b><div class="caption">不能让所有线程一直进行无效重试</div></div><div class="arrow">↓</div><div class="tile green"><b>AQS</b><div class="caption">管理同步状态、线程排队、阻塞与唤醒</div></div></div></figure>
 <hr />
-<h1>4.5 AQS 的基本概念（非常重要）</h1>
+<h1 id="chapter-section-4-5-aqs-的基本概念-非常重要">4.5 AQS 的基本概念（非常重要）</h1>
 <p>AQS 是 Java 并发编程中非常重要的底层框架，也是本章最难的知识点。但是，只要你理解了前面学习的 volatile、CAS、自旋、阻塞、锁以及等待队列，那么 AQS 就没有想象中那么难。</p>
 <h2>4.5.1 为什么需要 AQS？</h2>
 <p>第三章中，我们学习了 ReentrantLock：</p>
@@ -530,7 +548,7 @@ try {
 </table>
 <p>AQS 的设计采用了模板方法模式（Template Method Pattern）。AQS 负责通用流程，例如获取失败之后如何入队、如何等待、如何唤醒。具体子类负责定义资源获取和释放成功的条件。比如 ReentrantLock 需要判断锁是否空闲，而 CountDownLatch 需要判断计数是否为 0。可以把 AQS 理解为一套通用的排队管理系统，不同业务可以使用同一套系统，但各自定义不同的办理条件。</p>
 <hr />
-<h1>4.6 AQS 的 state 与等待队列（核心原理）</h1>
+<h1 id="chapter-section-4-6-aqs-的-state-与等待队列-核心原理">4.6 AQS 的 state 与等待队列（核心原理）</h1>
 <h2>4.6.1 什么是 state？</h2>
 <p>AQS 内部定义了一个由 volatile 修饰的 int 类型成员变量。</p>
 <pre><code class="language-java">private volatile int state;
@@ -684,7 +702,7 @@ public class Main {
 <figure><h3 style="margin:0 0 12px">AQS 排队、阻塞与唤醒演示</h3><div id="queueview" aria-live="polite"></div><div class="controls"><button id="queueprev">上一步</button><button id="queuereset">重置</button><button class="primary" id="queuenext">下一步</button></div><figcaption>展示没有取消、中断或其他线程插队时的一种典型独占获取顺序。</figcaption></figure>
 <p><strong>唤醒线程并不等于直接把锁交给线程。被唤醒的线程仍然需要按照同步规则重新尝试获取资源。</strong> AQS 维护 FIFO 结构的等待队列，也不意味着所有基于 AQS 的同步器都严格采用公平策略。</p>
 <hr />
-<h1>4.7 AQS 的独占模式与共享模式</h1>
+<h1 id="chapter-section-4-7-aqs-的独占模式与共享模式">4.7 AQS 的独占模式与共享模式</h1>
 <p>在第三章中，我们已经学习了独占锁与共享锁。AQS 同样支持两种基本的同步模式。</p>
 <h2>4.7.1 独占模式（Exclusive Mode）</h2>
 <p>独占模式下，同一时刻只有一个线程能够以独占方式持有资源。典型例子就是 ReentrantLock。如果线程 A 已经持有锁，那么线程 B 和线程 C 就需要等待，直到锁能够重新获取。</p>
@@ -798,7 +816,7 @@ try {
 </code></pre>
 <p>当计数归零之后，调用 await() 的等待线程就能够继续执行。CountDownLatch 的共享获取并不是消耗一个许可证，而是检查计数是否已经归零。这进一步说明，AQS 只是提供通用同步框架，state 的具体意义和资源获取规则由不同子类决定。</p>
 <hr />
-<h1>4.8 ReentrantLock 的底层实现（本章核心）</h1>
+<h1 id="chapter-section-4-8-reentrantlock-的底层实现-本章核心">4.8 ReentrantLock 的底层实现（本章核心）</h1>
 <p>到这里，我们终于可以将 CAS、volatile、state、等待队列和可重入锁等知识串联起来。这一节主要采用简化源码的方式帮助你理解核心原理，不直接照搬某个 JDK 版本的全部实现。</p>
 <h2>4.8.1 ReentrantLock 与 AQS 的关系</h2>
 <p>ReentrantLock 并不是直接继承 AQS，而是在内部通过 Sync 类使用 AQS。ReentrantLock 内部采用不同的同步器实现公平锁和非公平锁策略。</p>

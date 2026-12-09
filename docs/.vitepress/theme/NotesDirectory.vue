@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import { computed } from 'vue'
+import BlogBackLink from './BlogBackLink.vue'
 
 const props = defineProps<{
   title: string
@@ -21,7 +22,7 @@ const featuredEntry = computed(() =>
 <template>
   <div class="notes-directory">
     <section class="directory-intro" aria-labelledby="directory-title">
-      <a class="parent-link" :href="withBase(parentPath)"><span aria-hidden="true">←</span> {{ parentTitle }}</a>
+      <BlogBackLink :to="parentPath" :destination="parentTitle" />
       <h1 id="directory-title">{{ title }}</h1>
       <p>{{ description }}</p>
       <ul class="directory-counts" aria-label="内容统计">
@@ -81,16 +82,6 @@ const featuredEntry = computed(() =>
 
 .directory-intro {
   background: linear-gradient(115deg, #fafcff, #eef5ff);
-}
-
-.parent-link {
-  color: var(--vp-c-brand-1);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.parent-link:hover {
-  text-decoration: underline;
 }
 
 h1 {

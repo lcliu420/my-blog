@@ -3,19 +3,39 @@ input[type=number],select{width:100%;font:inherit;padding:8px;border:1px solid #
 nav{position:sticky;top:0;background:white;border-bottom:1px solid #ddd;z-index:3;padding:8px;overflow:auto;white-space:nowrap}nav a{margin-right:12px;font-size:13px;color:#3975c6}h1{scroll-margin-top:60px}.cells{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.cell{flex:1;min-width:38px;border:1px solid #3975c6;background:#3975c615;border-radius:6px;padding:8px;text-align:center}.diagram{display:grid;gap:8px}.diagram .tile{overflow-wrap:anywhere}.card h3{margin-top:0}.status{min-height:48px}a{color:#2b64a4} @media print{nav,.controls,button{display:none}main{max-width:none}}</style><link rel="stylesheet" href="./chapter-nav.css">
 <script src="./chapter-outline.js" defer></script>
 </head><body>
-<div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
+<div class="chapter-directory" role="navigation" aria-label="阅读导航">
+  <div class="chapter-toolbar">
+    <a class="chapter-back" href="./"><span aria-hidden="true">←</span> 返回专栏目录</a>
+    <button class="chapter-outline-toggle" type="button" aria-controls="chapter-outline" aria-expanded="false" hidden>展开目录</button>
+  </div>
+</div>
 
 <div class="chapter-reading">
-<aside class="chapter-outline" aria-label="本篇目录" hidden>
-  <details>
-    <summary>本篇目录</summary>
-    <ol></ol>
-  </details>
+<aside id="chapter-outline" class="chapter-outline" aria-label="本篇目录" hidden>
+  <p class="chapter-outline-title">本篇目录</p>
+  <ol></ol>
 </aside>
 <main data-outline-headings="h1" data-outline-skip-title><h1>第五章：JUC 并发工具</h1>
 <p>前四章我们已经学习了 Java 并发编程中最重要的基础知识和底层原理。从第五章开始，我们将逐渐从<strong>原理理解转向实际开发应用</strong>。Java 已经利用 synchronized、volatile、CAS、AQS 等机制封装了大量并发工具，让我们不必每次都从头实现线程安全、线程通信和资源管理。</p>
 <p>本章主要参考小林 coding v2.0 的 Java 并发篇和 Java 集合篇。ConcurrentHashMap、ThreadLocalMap 以及内存泄漏是资料中特别强调的面试重点。API、边界条件和源码细节为教学补充，以 JDK 8 经典实现和 JDK 21 API 为主要参考。</p>
-<figure><h3>第五章 · JUC 并发工具知识地图</h3><div class="diagram"><div class="tile blue"><b>5.1 JUC 包的整体结构</b><br><small>建立工具体系</small></div><div class="tile blue"><b>5.2 ConcurrentHashMap</b><br><small>线程安全的 Map</small></div><div class="tile blue"><b>5.3 CopyOnWriteArrayList</b><br><small>写时复制</small></div><div class="tile blue"><b>5.4 BlockingQueue</b><br><small>阻塞队列</small></div><div class="tile green"><b>5.5 CountDownLatch</b><br><small>等待多个任务完成</small></div><div class="tile green"><b>5.6 CyclicBarrier</b><br><small>多个线程相互等待</small></div><div class="tile green"><b>5.7 Semaphore</b><br><small>限制并发访问数量</small></div><div class="tile green"><b>5.8 ReentrantReadWriteLock</b><br><small>读写锁及锁降级</small></div><div class="tile gold"><b>5.9 ThreadLocal</b><br><small>线程局部变量</small></div><div class="tile gold"><b>5.10 ThreadLocalMap</b><br><small>底层原理与内存泄漏</small></div></div></figure>
+<figure class="chapter-knowledge">
+  <figcaption>本章知识结构</figcaption>
+  <div class="chapter-knowledge-layout">
+    <div class="chapter-knowledge-root"><span>第五章</span>JUC 并发工具</div>
+    <ol class="chapter-knowledge-branches">
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#s1"><strong>5.1 JUC 包的整体结构</strong><small>建立工具体系</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#s2"><strong>5.2 ConcurrentHashMap</strong><small>线程安全的 Map</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#s3"><strong>5.3 CopyOnWriteArrayList</strong><small>写时复制</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#s4"><strong>5.4 BlockingQueue</strong><small>阻塞队列</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#s5"><strong>5.5 CountDownLatch</strong><small>等待多个任务完成</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#s6"><strong>5.6 CyclicBarrier</strong><small>多个线程相互等待</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#s7"><strong>5.7 Semaphore</strong><small>限制并发访问数量</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#s8"><strong>5.8 ReentrantReadWriteLock</strong><small>读写锁及锁降级</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#s9"><strong>5.9 ThreadLocal</strong><small>线程局部变量</small></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#s10"><strong>5.10 ThreadLocalMap</strong><small>底层原理与内存泄漏</small></a></li>
+    </ol>
+  </div>
+</figure>
 <h1 id="s1">5.1 JUC 包的整体结构</h1>
 <p>JUC 是 <code>java.util.concurrent</code> 的简称，于 Java 5 引入。它提供已经封装好的线程安全集合、原子类、锁、线程池以及线程协作工具。</p>
 <table>

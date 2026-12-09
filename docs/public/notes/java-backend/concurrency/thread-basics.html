@@ -1,24 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一章：多线程基础</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.75;color:#202124;background:#fff;margin:0}main{max-width:850px;margin:auto;padding:28px 24px 64px}h1{font-size:1.85rem;line-height:1.4;margin:1.5em 0 .6em}h2{font-size:1.4rem;line-height:1.4;margin:1.4em 0 .5em}h3{font-size:1.16rem}p{margin:.8em 0}hr{border:0;border-top:1px solid #ddd;margin:2em 0}pre{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:10px;padding:14px;overflow:auto;line-height:1.5;tab-size:4}code{font-family:Consolas,monospace;font-size:.9em}p code,td code{background:#eee;border-radius:4px;padding:2px 4px}table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #ddd}th{font-weight:700}figure,.card{border:1px solid #d6d6d6;border-radius:16px;margin:1.2em 0;padding:16px;break-inside:avoid}figure{display:block}figcaption,.caption{font-size:.85em;color:#666;margin-top:8px}svg{width:100%;height:auto;display:block}img{max-width:100%;height:auto}button{border:1px solid #ccc;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:white;color:#222}button.primary{background:#333;color:white}button:disabled{opacity:.4;cursor:default}input[type=checkbox],input[type=radio]{accent-color:#198779}label.check,label.option{display:block;padding:5px 0;cursor:pointer}label.check:has(input:checked){color:#777;text-decoration:line-through}.bartrack{height:8px;background:#eee;border-radius:6px;overflow:hidden}.barfill{height:100%;background:#159581;border-radius:6px}.flex{display:flex;align-items:center;gap:12px}.col2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center}.tile.blue{background:#3975c615;border-color:#3975c6}.tile.green{background:#15958115;border-color:#159581}.tile.gold{background:#bd873715;border-color:#bd8737}.tile.red{background:#c9545415;border-color:#c95454}.big{font-size:1.8em;font-weight:bold}.arrow{text-align:center;color:#777;font-size:1.4em;line-height:1.2}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.question{padding:12px 0;border-bottom:1px solid #ddd}.question .result{display:none}.good{color:#15836f}.bad{color:#bd4040}.note{font-size:.85em;color:#666;border-bottom:1px solid #ddd;padding-bottom:12px}.user{background:#e9f4fb;border-radius:18px;padding:16px;margin:0 0 24px auto;max-width:85%}.user img{display:block;width:250px;margin-bottom:12px}.rowbar{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;margin:10px 0}.rowbar .bartrack{height:21px}.steptext{min-height:3em}.source{font-size:.8em;color:#666}.screenshot{display:block;width:420px;margin:auto}@media(max-width:520px){main{padding:15px}h1{font-size:1.5rem}.rowbar{grid-template-columns:100px 1fr 55px}.col3{grid-template-columns:1fr}figure,.card{padding:12px}}@media print{main{max-width:none;padding:0}button,.controls{display:none}body{font-size:11pt}pre{white-space:pre-wrap;word-break:break-word}h1,h2,h3{break-after:avoid}.card,figure{break-inside:avoid}}</style><link rel="stylesheet" href="./chapter-nav.css">
 <script src="./chapter-outline.js" defer></script>
 </head><body>
-<div class="chapter-directory" role="navigation" aria-label="专栏导航"><a href="./">← 返回专栏目录</a></div>
+<div class="chapter-directory" role="navigation" aria-label="阅读导航">
+  <div class="chapter-toolbar">
+    <a class="chapter-back" href="./"><span aria-hidden="true">←</span> 返回专栏目录</a>
+    <button class="chapter-outline-toggle" type="button" aria-controls="chapter-outline" aria-expanded="false" hidden>展开目录</button>
+  </div>
+</div>
 
 <div class="chapter-reading">
-<aside class="chapter-outline" aria-label="本篇目录" hidden>
-  <details>
-    <summary>本篇目录</summary>
-    <ol></ol>
-  </details>
+<aside id="chapter-outline" class="chapter-outline" aria-label="本篇目录" hidden>
+  <p class="chapter-outline-title">本篇目录</p>
+  <ol></ol>
 </aside>
 <main data-outline-headings="h1" data-outline-skip-title>
 
 <h1>第一章：多线程基础</h1>
 <p>这一章是整个 Java 并发编程的基础，后面的线程安全、锁机制、线程池等知识，都是建立在这一章之上的。</p>
 <p>我会按照之前确定的 9 个小节来讲解，并结合小林 coding 中关于线程创建、线程状态、线程通信、线程停止等面试题。资料中没有系统展开的基础概念，我会补充解释；代码示例也会针对初学者重新编写。</p>
-<p><strong>本章知识结构</strong></p>
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 413" role="img"><rect x="4" y="178.5" width="94" height="56" rx="5" fill="#3975c6" stroke="#3975c6"/><text x="51" y="198.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">第一章</text><text x="51" y="213.5" font-size="12" fill="white" text-anchor="middle" font-weight="bold">多线程基础</text><path d="M98 206.5 H112 M112 23 V383" fill="none" stroke="#999" stroke-width="1.4"/><path d="M112 23 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="4" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="19" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.1 进程、线程、协程</text><text x="132" y="35" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 68 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="49" width="213" height="39" rx="5" fill="#3975c618" stroke="#3975c6"/><text x="132" y="64" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.2 串行、并发、并行</text><text x="132" y="80" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 113 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="94" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="109" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.3 多线程的优缺点</text><text x="132" y="125" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 158 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="139" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="154" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.4 Java 创建线程的方式</text><text x="132" y="170" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 203 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="184" width="213" height="39" rx="5" fill="#15958118" stroke="#159581"/><text x="132" y="199" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.5 start() 与 run()</text><text x="132" y="215" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 248 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="229" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="244" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.6 线程生命周期与六种状态</text><text x="132" y="260" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 293 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="274" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="289" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.7 线程常用方法</text><text x="132" y="305" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 338 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="319" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="334" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.8 线程中断机制</text><text x="132" y="350" font-size="10" fill="#252525" text-anchor="start"></text><path d="M112 383 H123" fill="none" stroke="#999" stroke-width="1.4"/><rect x="123" y="364" width="213" height="39" rx="5" fill="#bd873718" stroke="#bd8737"/><text x="132" y="379" font-size="11.5" fill="#252525" text-anchor="start" font-weight="bold">1.9 线程通信机制</text><text x="132" y="395" font-size="10" fill="#252525" text-anchor="start"></text></svg></figure>
+<figure class="chapter-knowledge">
+  <figcaption>本章知识结构</figcaption>
+  <div class="chapter-knowledge-layout">
+    <div class="chapter-knowledge-root"><span>第一章</span>多线程基础</div>
+    <ol class="chapter-knowledge-branches">
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-1-1-进程-线程-协程"><strong>1.1 进程、线程、协程</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="blue" href="#chapter-section-1-2-串行-并发-并行"><strong>1.2 串行、并发、并行</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-1-3-为什么需要多线程-多线程的优缺点"><strong>1.3 多线程的优缺点</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-1-4-java-创建线程的方式-重点"><strong>1.4 Java 创建线程的方式</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="green" href="#chapter-section-1-5-start-与-run-的区别-重点"><strong>1.5 start() 与 run()</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-1-6-线程生命周期与六种状态-重点"><strong>1.6 线程生命周期与六种状态</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-1-7-线程的常用方法"><strong>1.7 线程常用方法</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-1-8-线程中断机制-重点"><strong>1.8 线程中断机制</strong></a></li>
+      <li><a class="chapter-knowledge-topic" data-tone="gold" href="#chapter-section-1-9-线程通信机制-重点"><strong>1.9 线程通信机制</strong></a></li>
+    </ol>
+  </div>
+</figure>
 
-<h1>1.1 进程、线程、协程</h1>
+<h1 id="chapter-section-1-1-进程-线程-协程">1.1 进程、线程、协程</h1>
 <h2>1.1.1 什么是程序？</h2>
 <p>程序（Program）是存储在磁盘上的一组指令和数据，本身是静态的。</p>
 <p>例如，你在 IDEA 中编写了一个 Java 文件：</p>
@@ -161,7 +179,7 @@
 </table>
 <p><strong>现阶段重点记住：进程负责资源分配，线程负责执行任务，协程则提供了一种更加轻量级的执行方式。</strong></p>
 <hr />
-<h1>1.2 串行、并发、并行</h1>
+<h1 id="chapter-section-1-2-串行-并发-并行">1.2 串行、并发、并行</h1>
 <p>这三个概念非常重要，而且初学者很容易把并发和并行混为一谈。</p>
 <h2>1.2.1 串行（Serial）</h2>
 <p>多个任务按照顺序依次执行，必须完成前一个任务，才能执行下一个任务。</p>
@@ -202,7 +220,7 @@
 <p>但是单个 CPU 执行核心不能真正并行执行多个独立的软件线程（这里不考虑硬件多线程等细节）。</p>
 <p><strong>并发强调同一时间段，并行强调同一时刻。</strong></p>
 <hr />
-<h1>1.3 为什么需要多线程？多线程的优缺点</h1>
+<h1 id="chapter-section-1-3-为什么需要多线程-多线程的优缺点">1.3 为什么需要多线程？多线程的优缺点</h1>
 <h2>1.3.1 为什么需要多线程？</h2>
 <p>假设你需要处理三个独立的网络请求，每个请求耗时 1 秒。</p>
 <p>如果采用单线程依次执行，需要大约 3 秒。如果三个请求能够并发执行，理想情况下只需要约 1 秒。</p>
@@ -247,7 +265,7 @@
 <p>线程切换又称为上下文切换（Context Switch），即保存当前线程的执行状态，再恢复另一个线程的执行状态。</p>
 <p>这个知识点后面学习线程池参数配置时还会遇到。</p>
 <hr />
-<h1>1.4 Java 创建线程的方式（重点）</h1>
+<h1 id="chapter-section-1-4-java-创建线程的方式-重点">1.4 Java 创建线程的方式（重点）</h1>
 <p>小林 coding 的资料中介绍了继承 Thread 类、实现 Runnable 接口、实现 Callable 接口并结合 FutureTask 等方式。</p>
 <p>这里我们主要学习三种基础方式，以及 Lambda 简化写法。</p>
 <h2>1.4.1 方式一：继承 Thread 类</h2>
@@ -476,7 +494,7 @@ public class Main {
 <p>严格来说，Runnable 和 Callable 是定义任务的方式，真正执行任务还需要线程或执行器。</p>
 <p>现阶段你重点掌握 Runnable 和 Lambda 写法即可。后面第六章还会学习使用线程池执行任务，这是实际后端开发中非常重要的方式。</p>
 <hr />
-<h1>1.5 start() 与 run() 的区别（重点）</h1>
+<h1 id="chapter-section-1-5-start-与-run-的区别-重点">1.5 start() 与 run() 的区别（重点）</h1>
 <p>这是 Java 多线程非常经典的一道面试题。</p>
 <p>很多初学者会认为下面两段代码是一样的：</p>
 <pre><code class="language-java">t.start();
@@ -560,7 +578,7 @@ t.start(); // 抛出异常
 </table>
 <p><strong>记忆方式：run() 定义线程要做什么，start() 负责启动线程去做这件事。</strong></p>
 <hr />
-<h1>1.6 线程生命周期与六种状态（重点）</h1>
+<h1 id="chapter-section-1-6-线程生命周期与六种状态-重点">1.6 线程生命周期与六种状态（重点）</h1>
 <p>Java 中的线程并不是从创建到结束都一直占用 CPU，它会经历多种状态。</p>
 <p>小林 coding 的资料中也介绍了 <code>java.lang.Thread.State</code> 枚举定义的六种线程状态。</p>
 <h2>1.6.1 六种线程状态</h2>
@@ -619,7 +637,7 @@ TERMINATED
 <p><strong>BLOCKED 主要是在等待获得监视器锁，WAITING 则是在等待某个条件或事件。</strong></p>
 <p>注意，广义上的线程阻塞不完全等于 Java 枚举中的 BLOCKED。例如 ReentrantLock 的等待线程可能处于 WAITING 状态。</p>
 <hr />
-<h1>1.7 线程的常用方法</h1>
+<h1 id="chapter-section-1-7-线程的常用方法">1.7 线程的常用方法</h1>
 <p>下面介绍 Java 多线程中最常见的几个方法。</p>
 <h2>1.7.1 currentThread()、getName()、setName()</h2>
 <pre><code class="language-java">Thread t = Thread.currentThread();
@@ -776,7 +794,7 @@ t.start();
 </tbody>
 </table>
 <hr />
-<h1>1.8 线程中断机制（重点）</h1>
+<h1 id="chapter-section-1-8-线程中断机制-重点">1.8 线程中断机制（重点）</h1>
 <p>前面我们已经学习了如何启动线程，那么应该如何停止一个正在执行的线程呢？</p>
 <h2>1.8.1 为什么不能直接强制停止线程？</h2>
 <p>Java 曾经提供过一个 <code>Thread.stop()</code> 方法，可以强制终止线程。</p>
@@ -893,7 +911,7 @@ t.start();
 <p>尤其要区分 <code>isInterrupted()</code> 和 <code>interrupted()</code>。</p>
 <p><strong>中断的本质不是强制终止线程，而是通知线程，让线程配合完成停止操作。</strong></p>
 <hr />
-<h1>1.9 线程通信机制（重点）</h1>
+<h1 id="chapter-section-1-9-线程通信机制-重点">1.9 线程通信机制（重点）</h1>
 <p>线程之间不仅需要各自执行任务，有时候还需要进行相互协调。</p>
 <p>例如，餐厅中有两个线程：厨师线程负责做菜，服务员线程负责上菜。</p>
 <p>如果厨师还没有做好菜，那么服务员就需要等待。当厨师做好菜之后，再通知服务员可以上菜了。</p>
