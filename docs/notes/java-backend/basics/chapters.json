@@ -1,0 +1,17 @@
+[
+  {
+    "file": "concepts-and-data-types.html",
+    "title": "第一章：Java 基础概念与数据类型",
+    "description": "认识 Java 的运行环境、跨平台原理和基础语法，理解数据类型、转换与包装类。"
+  },
+  {
+    "file": "oop-and-keywords.html",
+    "title": "第二章：面向对象与关键字",
+    "description": "从类、对象与构造器入手，学习封装、继承、多态、接口和常用关键字。"
+  },
+  {
+    "file": "core-classes-and-mechanisms.html",
+    "title": "第三章：核心类与基础机制",
+    "description": "理解 Object 和 String，梳理对象的生命周期、拷贝、异常与泛型。"
+  }
+]

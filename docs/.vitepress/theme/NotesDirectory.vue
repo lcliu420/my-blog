@@ -47,7 +47,7 @@ const featuredEntry = computed(() =>
     </a>
     <section v-else class="directory-list" aria-labelledby="directory-list-title">
       <h2 id="directory-list-title">{{ listTitle }}</h2>
-      <ul class="entries">
+      <ul class="entries" :class="{ 'featured-entries': featured }">
         <li v-for="entry in entries" :key="entry.path">
           <a
             class="entry-link"
@@ -188,6 +188,19 @@ h2 {
   border-color: #a9c6f0;
 }
 
+.featured-entries .entry-link {
+  background: #eef5ff;
+  transition: background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+
+.featured-entries .entry-link:hover,
+.featured-entries .entry-link:focus-visible {
+  background: #e2eeff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px #2056bb18;
+}
+
 .featured-card:focus-visible,
 .entry-link:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
@@ -228,7 +241,8 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .featured-card,
-  .featured-card .entry-arrow {
+  .featured-card .entry-arrow,
+  .featured-entries .entry-link {
     transition: none;
   }
 
@@ -236,7 +250,9 @@ h2 {
   .featured-card:focus-visible,
   .featured-card:active,
   .featured-card:hover .entry-arrow,
-  .featured-card:focus-visible .entry-arrow {
+  .featured-card:focus-visible .entry-arrow,
+  .featured-entries .entry-link:hover,
+  .featured-entries .entry-link:focus-visible {
     transform: none;
   }
 }
